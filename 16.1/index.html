@@ -1,0 +1,513 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .root {
+    background: #0a0a0a;
+    font-family: var(--font-sans);
+    color: #e8e0d0;
+    min-height: 100vh;
+    padding-bottom: 2.5rem;
+  }
+
+  .hero {
+    background: #111;
+    border-bottom: 0.5px solid #2a2416;
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0.5px solid #c9a84c;
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: #c9a84c;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 500;
+    color: #f0e8d5;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    font-size: 13px;
+    color: #6b6355;
+    letter-spacing: 0.04em;
+  }
+
+  .section {
+    margin: 1.5rem 1rem 0;
+  }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #5a5248;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: #1e1c18;
+  }
+
+  .panel {
+    background: #111;
+    border: 0.5px solid #1e1c18;
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: #5a5248;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 13px;
+    font-size: 14px;
+    border: 0.5px solid #2a2416;
+    border-radius: 8px;
+    background: #0a0a0a;
+    color: #e8e0d0;
+    font-family: var(--font-sans);
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+  .field input::placeholder { color: #3a3530; }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: #c9a84c;
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.10);
+  }
+  .select-wrap { position: relative; }
+  .select-wrap i {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #5a5248;
+    pointer-events: none;
+  }
+
+  .event-preview {
+    display: none;
+    background: #0d0c0a;
+    border: 0.5px solid #2a2416;
+    border-left: 2px solid #c9a84c;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-top: 8px;
+    gap: 12px;
+    align-items: center;
+  }
+  .event-preview i { font-size: 18px; color: #c9a84c; flex-shrink: 0; }
+  .ev-name { font-size: 14px; font-weight: 500; color: #f0e8d5; }
+  .ev-meta { font-size: 12px; color: #5a5248; margin-top: 2px; }
+
+  .btn-gold {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 12px;
+    background: #c9a84c;
+    color: #0a0a0a;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.03em;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-gold:hover { background: #e0bc5a; }
+  .btn-gold:active { transform: scale(0.98); }
+
+  .error-msg {
+    display: none;
+    font-size: 13px;
+    color: #f09595;
+    background: #1a0e0e;
+    border: 0.5px solid #3a1e1e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-wrap { display: none; }
+
+  .ticket-panel {
+    background: #111;
+    border: 0.5px solid #2a2416;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .ticket-top {
+    background: #161410;
+    border-bottom: 0.5px solid #2a2416;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ticket-top-left { display: flex; align-items: center; gap: 10px; }
+  .ticket-top-left i { font-size: 18px; color: #c9a84c; }
+  .ticket-top-title { font-size: 13px; color: #c9a84c; font-weight: 500; letter-spacing: 0.04em; }
+  .ticket-top-sub { font-size: 11px; color: #5a5248; margin-top: 1px; }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+
+  .ticket-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .ticket-cell {
+    padding: 16px 18px;
+    border-right: 0.5px solid #1a1810;
+    border-bottom: 0.5px solid #1a1810;
+  }
+  .ticket-cell:nth-child(2n) { border-right: none; }
+  .ticket-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .tc-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #5a5248;
+    margin-bottom: 5px;
+  }
+  .tc-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e8e0d0;
+  }
+  .tc-value.big {
+    font-size: 38px;
+    color: #c9a84c;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .ticket-divider {
+    border: none;
+    border-top: 0.5px dashed #1e1c18;
+    margin: 0 18px;
+  }
+
+  .token-row {
+    padding: 14px 18px;
+    border-bottom: 0.5px solid #1a1810;
+  }
+  .token-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #5a5248;
+    margin-bottom: 7px;
+  }
+  .token-value {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: #c9a84c;
+    letter-spacing: 0.06em;
+    word-break: break-all;
+  }
+
+  .timer-row {
+    padding: 14px 18px 10px;
+  }
+  .timer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .timer-left {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: #5a5248;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .timer-left i { font-size: 15px; }
+  .timer-value {
+    font-size: 24px;
+    font-weight: 500;
+    color: #f0e8d5;
+    font-family: var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+  .timer-value.expired { color: #f09595; }
+  .prog-track {
+    height: 3px;
+    background: #1e1c18;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: #c9a84c;
+    border-radius: 999px;
+    transition: width 1s linear;
+  }
+
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #0d0c0a;
+    border: 0.5px solid #1e1c18;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #5a5248;
+  }
+  .notice i { font-size: 15px; color: #c9a84c; flex-shrink: 0; }
+</style>
+
+<div class="root">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Fila virtual para compra de entradas de concierto</h2>
+
+  <div class="hero">
+    <div class="hero-eyebrow"><i class="ti ti-ticket" aria-hidden="true"></i> Fila virtual</div>
+    <h1>Venta de entradas</h1>
+    <p class="hero-sub">Temporada 2026 · Acceso exclusivo</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Tus datos</div>
+    <div class="panel">
+      <div class="two-col">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input type="text" id="nombre" placeholder="María">
+        </div>
+        <div class="field">
+          <label for="apellido">Apellido</label>
+          <input type="text" id="apellido" placeholder="González">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Seleccioná el evento</div>
+    <div class="panel">
+      <div class="field">
+        <label for="eventoSelect">Evento</label>
+        <div class="select-wrap">
+          <select id="eventoSelect" onchange="onEventoChange()">
+            <option value="">— Elegí un evento —</option>
+            <option value="10">Coldplay · 12 Sep · Estadio Monumental</option>
+            <option value="11">Duki · 20 Sep · Estadio Vélez</option>
+            <option value="12">Bizarrap · 5 Oct · Campo Argentino de Polo</option>
+            <option value="13">Taylor Swift · 15 Nov · Estadio Único La Plata</option>
+            <option value="14">Los Redondos Tributo · 22 Nov · Luna Park</option>
+          </select>
+          <i class="ti ti-chevron-down" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div class="event-preview" id="eventPreview">
+        <i class="ti ti-music" aria-hidden="true"></i>
+        <div>
+          <div class="ev-name" id="previewName"></div>
+          <div class="ev-meta" id="previewMeta"></div>
+        </div>
+      </div>
+
+      <div class="error-msg" id="error">
+        <i class="ti ti-alert-circle" aria-hidden="true"></i>
+        <span id="errorText"></span>
+      </div>
+
+      <button class="btn-gold" onclick="ingresarFila()">
+        <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        Ingresar a la fila
+      </button>
+    </div>
+  </div>
+
+  <div class="section result-wrap" id="resultado">
+    <div class="section-label">Tu lugar</div>
+    <div class="ticket-panel">
+      <div class="ticket-top">
+        <div class="ticket-top-left">
+          <i class="ti ti-ticket" aria-hidden="true"></i>
+          <div>
+            <div class="ticket-top-title" id="ticketEvento">Entrada confirmada</div>
+            <div class="ticket-top-sub" id="ticketFecha"></div>
+          </div>
+        </div>
+        <div class="status-dot" title="Activo"></div>
+      </div>
+
+      <div class="ticket-grid">
+        <div class="ticket-cell">
+          <div class="tc-label">Número de fila</div>
+          <div class="tc-value big" id="numeroFila"></div>
+        </div>
+        <div class="ticket-cell">
+          <div class="tc-label">Titular</div>
+          <div class="tc-value" id="titularLabel"></div>
+        </div>
+        <div class="ticket-cell" style="grid-column:1/-1; border-right:none;">
+          <div class="tc-label">Venue</div>
+          <div class="tc-value" id="venueLabel"></div>
+        </div>
+      </div>
+
+      <hr class="ticket-divider">
+
+      <div class="token-row">
+        <div class="token-label">Token de acceso</div>
+        <div class="token-value" id="token"></div>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-top">
+          <div class="timer-left"><i class="ti ti-clock" aria-hidden="true"></i>Tiempo restante</div>
+          <div class="timer-value" id="contador">10:00</div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progressFill" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <i class="ti ti-info-circle" aria-hidden="true"></i>
+      <span id="mensaje">Cuando llegue tu turno vas a poder acceder a la compra.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const EVENTOS = {
+  "10": { nombre: "Coldplay",               fecha: "12 Sep 2026", lugar: "Estadio Monumental, Buenos Aires" },
+  "11": { nombre: "Duki",                   fecha: "20 Sep 2026", lugar: "Estadio Vélez, Buenos Aires" },
+  "12": { nombre: "Bizarrap",               fecha: "5 Oct 2026",  lugar: "Campo Argentino de Polo" },
+  "13": { nombre: "Taylor Swift",           fecha: "15 Nov 2026", lugar: "Estadio Único La Plata" },
+  "14": { nombre: "Los Redondos Tributo",   fecha: "22 Nov 2026", lugar: "Luna Park, Buenos Aires" }
+};
+
+let usuariosEnFila = [];
+let ultimoNumeroFila = 357;
+let tiempo = 600;
+let intervalo;
+const TOTAL = 600;
+
+function onEventoChange() {
+  const sel = document.getElementById("eventoSelect").value;
+  const preview = document.getElementById("eventPreview");
+  if (sel && EVENTOS[sel]) {
+    const ev = EVENTOS[sel];
+    document.getElementById("previewName").textContent = ev.nombre;
+    document.getElementById("previewMeta").textContent = ev.fecha + " · " + ev.lugar;
+    preview.style.display = "flex";
+  } else {
+    preview.style.display = "none";
+  }
+}
+
+function ingresarFila() {
+  const nombre   = document.getElementById("nombre").value.trim();
+  const apellido = document.getElementById("apellido").value.trim();
+  const idEvento = document.getElementById("eventoSelect").value;
+  const errorDiv = document.getElementById("error");
+  const errorText = document.getElementById("errorText");
+  const resultado = document.getElementById("resultado");
+
+  errorDiv.style.display = "none";
+
+  if (!nombre || !apellido) {
+    errorText.textContent = "Ingresá tu nombre y apellido para continuar.";
+    errorDiv.style.display = "flex";
+    return;
+  }
+  if (!idEvento) {
+    errorText.textContent = "Seleccioná un evento para continuar.";
+    errorDiv.style.display = "flex";
+    return;
+  }
+
+  const clave = nombre.toLowerCase() + "_" + apellido.toLowerCase() + "_" + idEvento;
+  if (usuariosEnFila.includes(clave)) {
+    errorText.textContent = nombre + " " + apellido + " ya está registrado en la fila de este evento.";
+    errorDiv.style.display = "flex";
+    resultado.style.display = "none";
+    return;
+  }
+
+  usuariosEnFila.push(clave);
+  ultimoNumeroFila++;
+
+  const ev = EVENTOS[idEvento];
+  const token = "TOK-" + Math.floor(Math.random() * 99999).toString().padStart(5, "0");
+
+  document.getElementById("numeroFila").textContent = ultimoNumeroFila;
+  document.getElementById("token").textContent = token;
+  document.getElementById("titularLabel").textContent = nombre + " " + apellido;
+  document.getElementById("ticketEvento").textContent = ev.nombre;
+  document.getElementById("ticketFecha").textContent = ev.fecha;
+  document.getElementById("venueLabel").textContent = ev.lugar;
+  document.getElementById("mensaje").textContent = "Cuando llegue tu turno vas a poder comprar tus entradas para " + ev.nombre + ".";
+
+  const timerEl = document.getElementById("contador");
+  timerEl.classList.remove("expired");
+  document.querySelector(".status-dot").style.background = "#4ade80";
+
+  resultado.style.display = "block";
+  resultado.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  tiempo = TOTAL;
+  clearInterval(intervalo);
+  intervalo = setInterval(actualizarContador, 1000);
+}
+
+function actualizarContador() {
+  const m = Math.floor(tiempo / 60);
+  const s = tiempo % 60;
+  const timerEl = document.getElementById("contador");
+  const fill = document.getElementById("progressFill");
+
+  timerEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+  fill.style.width = Math.round((tiempo / TOTAL) * 100) + "%";
+
+  if (tiempo <= 0) {
+    clearInterval(intervalo);
+    timerEl.textContent = "0:00";
+    fill.style.width = "0%";
+    timerEl.classList.add("expired");
+    document.querySelector(".status-dot").style.background = "#f09595";
+    document.getElementById("mensaje").textContent = "El token venció. Tenés que ingresar nuevamente a la fila.";
+  } else {
+    tiempo--;
+  }
+}
+</script>
